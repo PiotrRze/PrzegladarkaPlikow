@@ -1,0 +1,135 @@
+UNIWERSALNA PRZEGLĄDARKA PLIKÓW
+Wersja demonstracyjna: 0.07
+Autor: Piotr Sikora
+
+INFORMACJE O KOMPONENTACH ZEWNĘTRZNYCH I LICENCJACH
+THIRD-PARTY NOTICES
+
+Data weryfikacji: 14.12.2026
+
+==================================================
+1. MICROSOFT .NET 10
+==================================================
+
+Producent: Microsoft
+Przeznaczenie: środowisko uruchomieniowe aplikacji.
+
+Kod źródłowy platformy .NET jest udostępniany
+głównie na licencji MIT.
+
+Dystrybucja .NET dla systemu Windows zawiera również
+składniki podlegające odrębnym licencjom Microsoft.
+
+Oficjalne informacje licencyjne:
+
+https://github.com/dotnet/core/blob/main/LICENSE.TXT
+
+https://github.com/dotnet/core/blob/main/license-information-windows.md
+
+==================================================
+2. WINDOWS PRESENTATION FOUNDATION (WPF)
+==================================================
+
+Producent: Microsoft
+Przeznaczenie: interfejs graficzny aplikacji.
+
+Kod źródłowy WPF jest udostępniany na licencji MIT.
+Wybrane składniki binarne podlegają odrębnym
+warunkom licencyjnym.
+
+Oficjalne repozytorium:
+
+https://github.com/dotnet/wpf
+
+Licencja kodu źródłowego:
+
+https://github.com/dotnet/wpf/blob/main/LICENSE.TXT
+
+==================================================
+3. MICROSOFT WEBVIEW2 SDK
+==================================================
+
+Nazwa pakietu: Microsoft.Web.WebView2
+Wersja: 1.0.4370.26
+Producent: Microsoft
+Licencja: BSD-3-Clause
+
+Przeznaczenie:
+Wyświetlanie dokumentów PDF wewnątrz aplikacji.
+
+Licencja dopuszcza zastosowania komercyjne
+oraz dystrybucję zgodnie z jej warunkami.
+
+Oficjalna licencja pakietu:
+
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26/License
+
+Podczas dystrybucji należy zachować wymagane
+informacje o prawach autorskich, warunki licencji
+oraz wyłączenia odpowiedzialności.
+
+==================================================
+4. MICROSOFT EDGE WEBVIEW2 RUNTIME
+==================================================
+
+Producent: Microsoft
+Przeznaczenie: środowisko uruchomieniowe WebView2.
+
+WebView2 Runtime podlega odrębnym warunkom
+licencyjnym Microsoft.
+
+Komponent jest dostępny bez dodatkowej opłaty
+licencyjnej i może być wykorzystywany
+w aplikacjach komercyjnych zgodnie z licencją.
+
+Oficjalna dokumentacja dystrybucji:
+
+https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
+
+Oficjalna strona pobierania i warunki licencyjne:
+
+https://developer.microsoft.com/en-us/microsoft-edge/webview2/
+
+==================================================
+5. PRYWATNOŚĆ I BEZPIECZEŃSTWO
+==================================================
+
+Aplikacja została zaprojektowana z myślą
+o lokalnym przeglądaniu plików.
+
+Zastosowano ograniczenia nawigacji zewnętrznej,
+pobierania plików oraz zapisywania dokumentów PDF.
+
+Ograniczenia te nie stanowią gwarancji całkowitego
+braku komunikacji sieciowej komponentu WebView2.
+
+Informacje dotyczące prywatności:
+
+https://learn.microsoft.com/microsoft-edge/webview2/concepts/data-privacy
+
+==================================================
+6. DYSTRYBUCJA APLIKACJI
+==================================================
+
+Aplikacja jest publikowana w trybie Self-contained
+dla środowiska Windows x64.
+
+Pakiet dystrybucyjny powinien zawierać wymagane
+oryginalne teksty licencji i informacje
+o komponentach zewnętrznych.
+
+Należy zachować informacje licencyjne dostarczone
+w pakietach .NET, WPF oraz WebView2.
+
+Niniejszy dokument stanowi wykaz komponentów
+i podsumowanie informacji licencyjnych.
+Nie zastępuje oryginalnych tekstów licencji.
+
+Przed wdrożeniem produkcyjnym wymagane jest
+potwierdzenie zgodności licencyjnej i bezpieczeństwa
+przez osobę odpowiedzialną za systemy informatyczne
+w przedsiębiorstwie.
+
+==================================================
+KONIEC DOKUMENTU
+==================================================
