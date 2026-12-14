@@ -54,10 +54,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- Lewy panel - eksplorator folderów. -->
-            <!-- Lewy panel - eksplorator folderów. -->
             <Border Grid.Column="0"
-        Background="#263449"
-        Margin="5">
+                    Background="#263449"
+                    Margin="5">
 
                 <!-- Kontener układający elementy panelu. -->
                 <Grid>
@@ -70,34 +69,36 @@
 
                     <!-- Nagłówek eksploratora. -->
                     <TextBlock Grid.Row="0"
-                   Text="Eksplorator"
-                   Foreground="White"
-                   FontSize="18"
-                   FontWeight="SemiBold"
-                   VerticalAlignment="Center"
-                   Margin="10,0"/>
+                               Text="Eksplorator"
+                               Foreground="White"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="10,0"/>
 
                     <!-- Drzewo wyświetlające dyski i katalogi. -->
                     <TreeView x:Name="ExplorerTree"
-                  Grid.Row="1"
-                  Background="Transparent"
-                  Foreground="White"
-                  BorderThickness="0"
-                  FontSize="14"
-                  Margin="5">
+                              Grid.Row="1"
+                              Background="Transparent"
+                              Foreground="White"
+                              BorderThickness="0"
+                              FontSize="14"
+                              Margin="5">
 
                         <!-- Ustawienia wyglądu wszystkich poziomów drzewa. -->
                         <TreeView.Resources>
 
-                            <!-- Styl stosowany do wszystkich elementów TreeViewItem,
-         również do zagnieżdżonych dysków i katalogów. -->
+                            <!-- Styl stosowany również
+                                 do zagnieżdżonych katalogów. -->
                             <Style TargetType="TreeViewItem">
 
                                 <!-- Biały kolor tekstu. -->
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground"
+                                        Value="White"/>
 
                                 <!-- Wewnętrzny odstęp elementu. -->
-                                <Setter Property="Padding" Value="4"/>
+                                <Setter Property="Padding"
+                                        Value="4"/>
 
                             </Style>
 
@@ -113,11 +114,311 @@
                     Background="#2D3E53"
                     Margin="5">
 
-                <TextBlock Text="Lista plików"
-                           Foreground="White"
-                           FontSize="18"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
+                <!-- Kontener przechowujący nagłówek i listę. -->
+                <Grid>
+
+                    <!-- Podział panelu na dwa wiersze. -->
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="45"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Nagłówek listy plików. -->
+                    <TextBlock Grid.Row="0"
+                               Text="Lista plików"
+                               Foreground="White"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="10,0"/>
+
+                    <!-- Kontrolka wyświetlająca pliki
+                         znajdujące się w wybranym katalogu. -->
+                    <ListView x:Name="FilesList"
+                              Grid.Row="1"
+                              Background="Transparent"
+                              Foreground="White"
+                              BorderThickness="0"
+                              FontSize="13"
+                              Margin="5"
+                              SelectionMode="Single"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <!-- Ustawienia wyglądu elementów listy. -->
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+
+                                <!-- Domyślny kolor tekstu. -->
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+
+                                <!-- Domyślne przezroczyste tło. -->
+                                <Setter Property="Background"
+                                        Value="Transparent"/>
+
+                                <!-- Wewnętrzny odstęp elementu. -->
+                                <Setter Property="Padding"
+                                        Value="4"/>
+
+                                <!-- Podpowiedź z pełną nazwą pliku. -->
+                                <Setter Property="ToolTip"
+                                        Value="{Binding Name}"/>
+
+                                <!-- Wyrównanie zawartości. -->
+                                <Setter Property="HorizontalContentAlignment"
+                                        Value="Stretch"/>
+
+                                <!-- Własny wygląd wiersza listy. -->
+                                <Setter Property="Template">
+                                    <Setter.Value>
+
+                                        <ControlTemplate TargetType="ListViewItem">
+
+                                            <!-- Tło pojedynczego wiersza. -->
+                                            <Border x:Name="ItemBorder"
+                                                    Background="{TemplateBinding Background}"
+                                                    Padding="{TemplateBinding Padding}">
+
+                                                <!-- Wyświetlanie danych
+                                                     w kolumnach tabeli. -->
+                                                <GridViewRowPresenter
+                                                    Content="{TemplateBinding Content}"
+                                                    Columns="{TemplateBinding GridView.ColumnCollection}"/>
+
+                                            </Border>
+
+                                            <!-- Zmiana wyglądu w zależności
+                                                 od stanu elementu. -->
+                                            <ControlTemplate.Triggers>
+
+                                                <!-- Najechanie myszą. -->
+                                                <Trigger Property="IsMouseOver"
+                                                         Value="True">
+                                                    <Setter TargetName="ItemBorder"
+                                                            Property="Background"
+                                                            Value="#41546B"/>
+                                                </Trigger>
+
+                                                <!-- Zaznaczenie pliku. -->
+                                                <Trigger Property="IsSelected"
+                                                         Value="True">
+                                                    <Setter TargetName="ItemBorder"
+                                                            Property="Background"
+                                                            Value="#365579"/>
+                                                </Trigger>
+
+                                            </ControlTemplate.Triggers>
+
+                                        </ControlTemplate>
+
+                                    </Setter.Value>
+                                </Setter>
+
+                            </Style>
+                        </ListView.ItemContainerStyle>
+
+                        <!-- Wyświetlanie danych w postaci kolumn. -->
+                        <ListView.View>
+                            <GridView>
+
+                                <!-- Ciemna kolorystyka nagłówków tabeli. -->
+                                <GridView.ColumnHeaderContainerStyle>
+
+                                    <Style TargetType="GridViewColumnHeader">
+
+                                        <Setter Property="Background"
+                                                Value="#263449"/>
+
+                                        <Setter Property="Foreground"
+                                                Value="White"/>
+
+                                        <Setter Property="BorderBrush"
+                                                Value="#41546B"/>
+
+                                        <Setter Property="FontWeight"
+                                                Value="SemiBold"/>
+
+                                        <Setter Property="Padding"
+                                                Value="5"/>
+
+                                    </Style>
+
+                                </GridView.ColumnHeaderContainerStyle>
+
+                                <!-- Kolumna zawierająca ikonę i nazwę pliku. -->
+                                <GridViewColumn Header="Nazwa"
+                                                Width="200">
+
+                                    <GridViewColumn.CellTemplate>
+
+                                        <!-- Szablon wyglądu komórki. -->
+                                        <DataTemplate>
+
+                                            <Grid>
+
+                                                <!-- Osobna kolumna na ikonę
+                                                     oraz nazwę pliku. -->
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="24"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Ikona rodzaju pliku. -->
+                                                <TextBlock Grid.Column="0"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="16"
+                                                           VerticalAlignment="Center">
+
+                                                    <TextBlock.Style>
+
+                                                        <Style TargetType="TextBlock">
+
+                                                            <!-- Domyślna ikona dokumentu. -->
+                                                            <Setter Property="Text"
+                                                                    Value="&#xE8A5;"/>
+
+                                                            <!-- Domyślny kolor ikony. -->
+                                                            <Setter Property="Foreground"
+                                                                    Value="#CBD5E1"/>
+
+                                                            <!-- Zmiana wyglądu ikony
+                                                                 na podstawie FileKind. -->
+                                                            <Style.Triggers>
+
+                                                                <!-- Dokument PDF. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="PDF">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#F87171"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Dokument Word. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Word">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#60A5FA"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Arkusz Excel. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Excel">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#4ADE80"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Prezentacja. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Presentation">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#FB923C"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Plik graficzny. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Image">
+                                                                    <Setter Property="Text"
+                                                                            Value="&#xE8B9;"/>
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#C084FC"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Plik tekstowy. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Text">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#E2E8F0"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Plik programistyczny. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Code">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#22D3EE"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Archiwum. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Archive">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#FBBF24"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Plik dźwiękowy. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Audio">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#F472B6"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Plik wideo. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Video">
+                                                                    <Setter Property="Text"
+                                                                            Value="&#xE8B2;"/>
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#A78BFA"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Plik wykonywalny. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="Executable">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#94A3B8"/>
+                                                                </DataTrigger>
+
+                                                                <!-- Biblioteka systemowa. -->
+                                                                <DataTrigger Binding="{Binding FileKind}"
+                                                                             Value="System">
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#94A3B8"/>
+                                                                </DataTrigger>
+
+                                                            </Style.Triggers>
+
+                                                        </Style>
+
+                                                    </TextBlock.Style>
+
+                                                </TextBlock>
+
+                                                <!-- Nazwa pliku. -->
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Name}"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Name}"/>
+
+                                            </Grid>
+
+                                        </DataTemplate>
+
+                                    </GridViewColumn.CellTemplate>
+
+                                </GridViewColumn>
+
+                                <!-- Kolumna zawierająca rozszerzenie. -->
+                                <GridViewColumn Header="Typ"
+                                                Width="65"
+                                                DisplayMemberBinding="{Binding Extension}"/>
+
+                                <!-- Czytelny rozmiar pliku w B, KB,
+                                     MB, GB lub TB. -->
+                                <GridViewColumn Header="Rozmiar"
+                                                Width="95"
+                                                DisplayMemberBinding="{Binding SizeDisplay}"/>
+
+                                <!-- Data ostatniej modyfikacji pliku. -->
+                                <GridViewColumn Header="Zmodyfikowano"
+                                                Width="150"
+                                                DisplayMemberBinding="{Binding LastModified, StringFormat=dd.MM.yyyy HH:mm}"/>
+
+                            </GridView>
+                        </ListView.View>
+
+                    </ListView>
+
+                </Grid>
             </Border>
 
             <!-- Prawy panel - podgląd dokumentu. -->
@@ -156,7 +457,7 @@
 
         <!-- Dolny pasek stanu aplikacji. -->
         <Border Grid.Row="2" Background="#263449">
-            <TextBlock Text="Gotowy | Wersja 0.03"
+            <TextBlock Text="Gotowy | Wersja 0.04"
                        Foreground="White"
                        VerticalAlignment="Center"
                        Margin="10,0"/>

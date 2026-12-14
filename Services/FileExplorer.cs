@@ -8,6 +8,9 @@ using System.IO;
 // Udostępnienie kolekcji, między innymi List<T>.
 using System.Collections.Generic;
 
+// Udostępnienie naszych własnych modeli danych.
+using PrzegladarkaPlikow.Models;
+
 // Przestrzeń nazw przeznaczona dla usług programu.
 namespace PrzegladarkaPlikow.Services
 {
@@ -131,6 +134,64 @@ namespace PrzegladarkaPlikow.Services
             {
                 return true;
             }
+        }
+
+        // Metoda zwracająca listę plików
+        // znajdujących się we wskazanym katalogu.
+        public List<FileInformation> GetFiles(string path)
+        {
+            // Utworzenie pustej listy obiektów
+            // naszej własnej klasy FileInformation.
+            List<FileInformation> files =
+                new List<FileInformation>();
+
+            // Utworzenie obiektu reprezentującego katalog.
+            DirectoryInfo directory = new DirectoryInfo(path);
+
+            // Utworzenie ustawień pobierania plików.
+            EnumerationOptions options = new EnumerationOptions();
+
+            // Pomijanie plików ukrytych i systemowych.
+            options.AttributesToSkip =
+                FileAttributes.Hidden | FileAttributes.System;
+
+            // Pobieranie plików tylko z wybranego katalogu.
+            // Nie przeszukujemy jego podkatalogów.
+            options.RecurseSubdirectories = false;
+
+            // Nie ignorujemy błędów związanych z dostępem.
+            // Obsłużymy je podczas wyświetlania listy plików.
+            options.IgnoreInaccessible = false;
+
+            // Pobranie plików znajdujących się w katalogu.
+            FileInfo[] availableFiles =
+                directory.GetFiles("*", options);
+
+            // Przejście po wszystkich pobranych plikach.
+            foreach (FileInfo file in availableFiles)
+            {
+                // Utworzenie obiektu naszej klasy FileInformation.
+                // Do konstruktora przekazujemy informacje o pliku.
+                FileInformation fileInformation =
+                    new FileInformation(
+                        file.Name,
+                        file.FullName,
+                        file.Extension,
+                        file.Length,
+                        file.LastWriteTime);
+
+                // Dodanie utworzonego obiektu do listy.
+                files.Add(fileInformation);
+            }
+
+            // Sortowanie plików alfabetycznie według nazwy,
+            // bez rozróżniania wielkich i małych liter.
+            files.Sort((first, second) =>
+                StringComparer.CurrentCultureIgnoreCase.Compare(
+                    first.Name, second.Name));
+
+            // Zwrócenie gotowej listy plików.
+            return files;
         }
     }
 }

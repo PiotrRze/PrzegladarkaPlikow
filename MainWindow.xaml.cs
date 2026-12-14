@@ -25,6 +25,9 @@ using System.Threading.Tasks;
 // Udostępnienie naszych własnych klas usługowych.
 using PrzegladarkaPlikow.Services;
 
+// Udostępnienie naszych własnych modeli danych.
+using PrzegladarkaPlikow.Models;
+
 // Przestrzeń nazw naszego projektu.
 namespace PrzegladarkaPlikow
 {
@@ -48,6 +51,11 @@ namespace PrzegladarkaPlikow
         private const string DriveIcon = "\uEDA2";
         private const string FolderIcon = "\uE8B7";
 
+        // Numer aktualnego żądania wczytania plików.
+        // Zapobiega wyświetlaniu wyników poprzedniego katalogu,
+        // gdy użytkownik szybko zmienia zaznaczenie.
+        private long fileLoadRequestId = 0;
+
         // Konstruktor klasy MainWindow.
         // Jest wywoływany podczas tworzenia obiektu okna.
         public MainWindow()
@@ -61,6 +69,11 @@ namespace PrzegladarkaPlikow
 
             // Wywołanie metody wczytującej dyski.
             LoadDrives();
+
+            // Powiązanie zdarzenia wyboru elementu drzewa
+            // z metodą odpowiedzialną za wczytywanie plików.
+            ExplorerTree.SelectedItemChanged +=
+                ExplorerTree_SelectedItemChanged;
         }
 
         // Prywatna metoda odpowiedzialna za wyświetlanie
@@ -228,8 +241,7 @@ namespace PrzegladarkaPlikow
         private async void DirectoryNode_Expanded(
             object sender, RoutedEventArgs e)
         {
-            // Sprawdzenie, czy źródłem zdarzenia
-            // jest element typu TreeViewItem.
+            // Sprawdzenie, czy element jest typu TreeViewItem.
             if (sender is not TreeViewItem node)
             {
                 return;
@@ -327,6 +339,91 @@ namespace PrzegladarkaPlikow
             // Przywrócenie znacznika umożliwiającego
             // ponowną próbę wczytania katalogu.
             node.Items.Add(loadingMarker);
+        }
+
+        // NOWA METODA.
+        // Obsługa zdarzenia zmiany zaznaczonego
+        // elementu w drzewie eksploratora.
+        private async void ExplorerTree_SelectedItemChanged(
+            object sender,
+            RoutedPropertyChangedEventArgs<object> e)
+        {
+            // Zwiększenie numeru żądania wczytania plików.
+            fileLoadRequestId++;
+
+            // Zapamiętanie numeru bieżącego żądania.
+            long currentRequestId = fileLoadRequestId;
+
+            // Wyczyszczenie poprzedniej listy plików.
+            // Nie usuwa żadnych plików z dysku.
+            FilesList.ItemsSource = null;
+
+            // Sprawdzenie, czy wybrano element drzewa.
+            if (e.NewValue is not TreeViewItem selectedNode)
+            {
+                return;
+            }
+
+            // Pobranie pełnej ścieżki wybranego katalogu.
+            // Element "Ten komputer" nie posiada ścieżki,
+            // dlatego w jego przypadku kończymy metodę.
+            if (selectedNode.Tag is not string path)
+            {
+                return;
+            }
+
+            try
+            {
+                // Asynchroniczne pobranie listy plików
+                // znajdujących się w wybranym katalogu.
+                List<FileInformation> files =
+                    await Task.Run(
+                        () => fileExplorer.GetFiles(path));
+
+                // Sprawdzenie, czy użytkownik nie wybrał
+                // w międzyczasie innego katalogu.
+                if (currentRequestId != fileLoadRequestId)
+                {
+                    return;
+                }
+
+                // Powiązanie pobranej kolekcji obiektów
+                // z kontrolką ListView.
+                FilesList.ItemsSource = files;
+            }
+
+            // Obsługa braku uprawnień do odczytu plików.
+            catch (UnauthorizedAccessException)
+            {
+                // Nie wyświetlamy błędów dotyczących
+                // wcześniej wybranego katalogu.
+                if (currentRequestId != fileLoadRequestId)
+                {
+                    return;
+                }
+
+                MessageBox.Show(
+                    "Brak uprawnień do odczytu plików:\n" + path,
+                    "Brak dostępu",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            // Obsługa niedostępnych katalogów i błędów odczytu.
+            catch (IOException)
+            {
+                // Sprawdzenie aktualności żądania.
+                if (currentRequestId != fileLoadRequestId)
+                {
+                    return;
+                }
+
+                MessageBox.Show(
+                    "Nie można odczytać plików:\n" + path,
+                    "Błąd odczytu",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
     }
 }
