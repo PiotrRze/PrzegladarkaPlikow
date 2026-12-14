@@ -53,6 +53,36 @@ namespace PrzegladarkaPlikow.Services
                     // Obiekt zostaje zwrócony jako IFileViewer.
                     return new TextViewer();
 
+                // ==========================================
+                // NOWA CZĘŚĆ - OBSŁUGA PLIKÓW GRAFICZNYCH
+                // ==========================================
+
+                // Zdjęcia w formacie JPEG.
+                case ".jpg":
+                case ".jpeg":
+
+                // Obrazy w formacie PNG.
+                case ".png":
+
+                // Obrazy bitmapowe.
+                case ".bmp":
+
+                // Obrazy GIF.
+                // Obecnie wyświetlamy pierwszą klatkę.
+                case ".gif":
+
+                // Obrazy TIFF.
+                // Obecnie wyświetlamy pierwszą stronę.
+                case ".tif":
+                case ".tiff":
+
+                // Pliki zawierające ikony.
+                case ".ico":
+
+                    // Utworzenie obiektu klasy ImageViewer.
+                    // Obiekt zostaje zwrócony jako IFileViewer.
+                    return new ImageViewer();
+
                 // Pozostałe rozszerzenia plików.
                 default:
 
