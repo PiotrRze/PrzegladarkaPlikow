@@ -6,6 +6,9 @@ using System.Windows;
 // między innymi klasy TreeViewItem.
 using System.Windows.Controls;
 
+// Udostępnienie mechanizmów obsługi kolorów i czcionek.
+using System.Windows.Media;
+
 // Udostępnienie klas do obsługi dysków,
 // katalogów i plików.
 using System.IO;
@@ -40,6 +43,11 @@ namespace PrzegladarkaPlikow
         // nie została jeszcze wczytana.
         private readonly object loadingMarker = new object();
 
+        // Kody znaków ikon systemowych Windows.
+        private const string ComputerIcon = "\uE977";
+        private const string DriveIcon = "\uEDA2";
+        private const string FolderIcon = "\uE8B7";
+
         // Konstruktor klasy MainWindow.
         // Jest wywoływany podczas tworzenia obiektu okna.
         public MainWindow()
@@ -72,8 +80,15 @@ namespace PrzegladarkaPlikow
                 // Utworzenie głównego elementu drzewa.
                 TreeViewItem computerNode = new TreeViewItem();
 
-                // Ustawienie nazwy głównego elementu.
-                computerNode.Header = "Ten komputer";
+                // Ustawienie nazwy i ikony głównego elementu.
+                computerNode.Header = CreateNodeHeader(
+                    "Ten komputer",
+                    ComputerIcon,
+                    Brushes.LightSkyBlue);
+
+                // Ustawienie tekstu do wyszukiwania
+                // elementu za pomocą klawiatury.
+                TextSearch.SetText(computerNode, "Ten komputer");
 
                 // Automatyczne rozwinięcie głównego elementu.
                 computerNode.IsExpanded = true;
@@ -82,8 +97,12 @@ namespace PrzegladarkaPlikow
                 foreach (DriveInfo drive in drives)
                 {
                     // Utworzenie elementu reprezentującego dysk.
+                    // Parametr true oznacza, że jest to dysk.
                     TreeViewItem driveNode =
-                        CreateDirectoryNode(drive.Name, drive.Name);
+                        CreateDirectoryNode(
+                            drive.Name,
+                            drive.Name,
+                            true);
 
                     // Dodanie dysku do głównego elementu drzewa.
                     computerNode.Items.Add(driveNode);
@@ -106,16 +125,88 @@ namespace PrzegladarkaPlikow
             }
         }
 
+        // Metoda tworząca nagłówek elementu drzewa.
+        // Nagłówek składa się z ikony oraz tekstu.
+        private StackPanel CreateNodeHeader(
+            string name, string iconCode, Brush iconColor)
+        {
+            // Utworzenie kontenera przechowującego ikonę i tekst.
+            StackPanel panel = new StackPanel();
+
+            // Ustawienie elementów obok siebie.
+            panel.Orientation = Orientation.Horizontal;
+
+            // Utworzenie kontrolki wyświetlającej ikonę.
+            TextBlock icon = new TextBlock();
+
+            // Ustawienie systemowej czcionki ikon Windows.
+            icon.FontFamily = new FontFamily("Segoe MDL2 Assets");
+
+            // Ustawienie kodu wybranej ikony.
+            icon.Text = iconCode;
+
+            // Ustawienie rozmiaru ikony.
+            icon.FontSize = 16;
+
+            // Ustawienie koloru ikony.
+            icon.Foreground = iconColor;
+
+            // Ustawienie odstępu pomiędzy ikoną a tekstem.
+            icon.Margin = new Thickness(0, 0, 7, 0);
+
+            // Ustawienie wyrównania ikony w pionie.
+            icon.VerticalAlignment = VerticalAlignment.Center;
+
+            // Utworzenie kontrolki wyświetlającej nazwę.
+            TextBlock text = new TextBlock();
+
+            // Przypisanie nazwy elementu.
+            text.Text = name;
+
+            // Ustawienie wyrównania tekstu w pionie.
+            text.VerticalAlignment = VerticalAlignment.Center;
+
+            // Dodanie ikony do kontenera.
+            panel.Children.Add(icon);
+
+            // Dodanie tekstu do kontenera.
+            panel.Children.Add(text);
+
+            // Zwrócenie gotowego nagłówka.
+            return panel;
+        }
+
         // Metoda tworząca element drzewa reprezentujący
         // dysk lub katalog.
+        // Parametr isDrive określa rodzaj elementu.
+        // Domyślna wartość false oznacza zwykły katalog.
         private TreeViewItem CreateDirectoryNode(
-            string name, string path)
+            string name, string path, bool isDrive = false)
         {
             // Utworzenie nowego elementu drzewa.
             TreeViewItem node = new TreeViewItem();
 
-            // Ustawienie nazwy widocznej dla użytkownika.
-            node.Header = name;
+            // Sprawdzenie, czy element jest dyskiem.
+            if (isDrive)
+            {
+                // Ustawienie nazwy oraz szarej ikony dysku.
+                node.Header = CreateNodeHeader(
+                    name,
+                    DriveIcon,
+                    Brushes.LightGray);
+            }
+            else
+            {
+                // Ustawienie nazwy oraz żółtej ikony katalogu.
+                node.Header = CreateNodeHeader(
+                    name,
+                    FolderIcon,
+                    Brushes.Gold);
+            }
+
+            // Ustawienie tekstu do wyszukiwania
+            // elementu za pomocą klawiatury.
+            TextSearch.SetText(node, name);
 
             // Przechowanie pełnej ścieżki do katalogu.
             node.Tag = path;
