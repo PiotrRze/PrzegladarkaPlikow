@@ -144,8 +144,13 @@ namespace PrzegladarkaPlikow.Models
                     return "Word";
 
                 // Arkusze kalkulacyjne.
+                // XLSM – skoroszyt Excel z obsługą makr.
+                // XLSB – skoroszyt Excel w formacie binarnym.
+                // Rozpoznanie kategorii nie powoduje wykonywania makr.
                 case ".xls":
                 case ".xlsx":
+                case ".xlsm":
+                case ".xlsb":
                 case ".csv":
                 case ".ods":
                     return "Excel";

@@ -53,6 +53,14 @@ namespace PrzegladarkaPlikow.Services
                 ".doc" or
                 ".docx" => new WordViewer(),
 
+                // Arkusze Microsoft Excel oraz pliki CSV.
+                // XLSM i XLSB odczytujemy bez wykonywania makr.
+                ".xls" or
+                ".xlsx" or
+                ".xlsm" or
+                ".xlsb" or
+                ".csv" => new ExcelViewer(),
+
                 // Nieobsługiwane rozszerzenia.
                 // Fabryka nie tworzy obiektu przeglądarki.
                 _ => null

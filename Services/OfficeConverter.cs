@@ -29,7 +29,7 @@ namespace PrzegladarkaPlikow.Services
             return File.Exists(libreOfficePath);
         }
 
-        // Asynchronicznie konwertuje dokument Word do PDF.
+        // Asynchronicznie konwertuje dokument Office do PDF.
         public async Task<ConvertedDocument> ConvertToPdfAsync(
             string filePath,
             CancellationToken cancellationToken = default)
@@ -51,12 +51,9 @@ namespace PrzegladarkaPlikow.Services
             string extension = Path.GetExtension(fullPath)
                 .ToLowerInvariant();
 
-            // Na obecnym etapie obsługujemy dokumenty Word.
-            if (extension != ".doc" && extension != ".docx")
-            {
-                throw new NotSupportedException(
-                    "Nieobsługiwany format dokumentu.");
-            }
+            // Wybór odpowiedniego filtra eksportu PDF
+            // w zależności od rodzaju dokumentu.
+            string pdfFilter = GetPdfFilter(extension);
 
             // Utworzenie unikalnego folderu tymczasowego.
             string temporaryDirectory = Directory
@@ -150,7 +147,11 @@ namespace PrzegladarkaPlikow.Services
                 startInfo.ArgumentList.Add("--headless");
                 startInfo.ArgumentList.Add("--norestore");
                 startInfo.ArgumentList.Add("--convert-to");
-                startInfo.ArgumentList.Add("pdf:writer_pdf_Export");
+
+                // Zastosowanie filtra odpowiedniego
+                // dla dokumentu Word lub Excel.
+                startInfo.ArgumentList.Add(pdfFilter);
+
                 startInfo.ArgumentList.Add("--outdir");
                 startInfo.ArgumentList.Add(temporaryDirectory);
                 startInfo.ArgumentList.Add(inputPath);
@@ -236,6 +237,31 @@ namespace PrzegladarkaPlikow.Services
             }
         }
 
+        // Zwraca filtr eksportu PDF odpowiedni
+        // dla rozszerzenia dokumentu.
+        private static string GetPdfFilter(string extension)
+        {
+            return extension switch
+            {
+                // Dokumenty Microsoft Word.
+                ".doc" or
+                ".docx" => "pdf:writer_pdf_Export",
+
+                // Arkusze Microsoft Excel.
+                // XLSM może zawierać makra, dlatego podczas
+                // konwersji używamy osobnego profilu
+                // z konfiguracją blokującą ich wykonywanie.
+                ".xls" or
+                ".xlsx" or
+                ".xlsm" => "pdf:calc_pdf_Export",
+
+                // Pozostałe formaty nie są jeszcze
+                // obsługiwane przez mechanizm konwersji.
+                _ => throw new NotSupportedException(
+                    "Nieobsługiwany format dokumentu.")
+            };
+        }
+
         // Tworzy osobny profil z ustawieniami bezpieczeństwa.
         private static async Task CreateProfileAsync(
             string profileDirectory,
@@ -254,7 +280,8 @@ namespace PrzegladarkaPlikow.Services
             // Konfiguracja XML:
             // - wyłączenie wykonywania makr,
             // - najwyższy poziom bezpieczeństwa makr,
-            // - wyłączenie aktualizacji odnośników w Writerze.
+            // - wyłączenie aktualizacji odnośników w Writerze,
+            // - wyłączenie aktualizacji odnośników w Calc.
             string configuration = """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <oor:items xmlns:oor="http://openoffice.org/2001/registry">
@@ -269,6 +296,11 @@ namespace PrzegladarkaPlikow.Services
                     <item oor:path="/org.openoffice.Office.Writer/Content/Update">
                         <prop oor:name="Link" oor:op="fuse">
                             <value>0</value>
+                        </prop>
+                    </item>
+                    <item oor:path="/org.openoffice.Office.Calc/Content/Update">
+                        <prop oor:name="Link" oor:op="fuse">
+                            <value>1</value>
                         </prop>
                     </item>
                 </oor:items>
