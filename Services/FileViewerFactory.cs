@@ -31,6 +31,10 @@ namespace PrzegladarkaPlikow.Services
             // na podstawie rozszerzenia pliku.
             switch (extension)
             {
+                // ==========================================
+                // OBSŁUGA PLIKÓW TEKSTOWYCH
+                // ==========================================
+
                 // Pliki tekstowe.
                 case ".txt":
                 case ".log":
@@ -54,7 +58,7 @@ namespace PrzegladarkaPlikow.Services
                     return new TextViewer();
 
                 // ==========================================
-                // NOWA CZĘŚĆ - OBSŁUGA PLIKÓW GRAFICZNYCH
+                // OBSŁUGA PLIKÓW GRAFICZNYCH
                 // ==========================================
 
                 // Zdjęcia w formacie JPEG.
@@ -83,7 +87,21 @@ namespace PrzegladarkaPlikow.Services
                     // Obiekt zostaje zwrócony jako IFileViewer.
                     return new ImageViewer();
 
-                // Pozostałe rozszerzenia plików.
+                // ==========================================
+                // NOWA CZĘŚĆ - OBSŁUGA DOKUMENTÓW PDF
+                // ==========================================
+
+                // Dokumenty w formacie PDF.
+                case ".pdf":
+
+                    // Utworzenie obiektu klasy PdfViewer.
+                    // Obiekt zostaje zwrócony jako IFileViewer.
+                    return new PdfViewer();
+
+                // ==========================================
+                // POZOSTAŁE FORMATY PLIKÓW
+                // ==========================================
+
                 default:
 
                     // Brak odpowiedniej przeglądarki.
