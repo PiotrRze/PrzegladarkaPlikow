@@ -1,113 +1,62 @@
-﻿// Udostępnienie mechanizmów obsługi ścieżek plików.
-using System.IO;
-
-// Udostępnienie naszych własnych interfejsów.
+﻿using System.IO;
 using PrzegladarkaPlikow.Interfaces;
-
-// Udostępnienie klas odpowiedzialnych za podgląd plików.
 using PrzegladarkaPlikow.Viewers;
 
-// Przestrzeń nazw przeznaczona dla usług programu.
 namespace PrzegladarkaPlikow.Services
 {
-    // Klasa odpowiedzialna za tworzenie odpowiedniej
+    // Klasa fabryki odpowiada za tworzenie odpowiedniej
     // przeglądarki na podstawie rozszerzenia pliku.
     public class FileViewerFactory
     {
-        // Metoda tworząca obiekt odpowiedniej przeglądarki.
-        // Zwracanym typem jest interfejs IFileViewer.
-        // Znak ? oznacza możliwość zwrócenia wartości null,
-        // gdy rozszerzenie pliku nie jest obsługiwane.
+        // Metoda zwraca obiekt implementujący interfejs
+        // IFileViewer lub null, gdy format nie jest obsługiwany.
         public IFileViewer? CreateViewer(string filePath)
         {
-            // Pobranie rozszerzenia z pełnej ścieżki pliku.
-            string extension = Path.GetExtension(filePath);
+            // Pobranie rozszerzenia pliku i zamiana
+            // wszystkich liter na małe.
+            string extension = Path.GetExtension(filePath)
+                .ToLowerInvariant();
 
-            // Zamiana rozszerzenia na małe litery.
-            // Dzięki temu TXT i txt będą traktowane jednakowo.
-            extension = extension.ToLowerInvariant();
-
-            // Wybór odpowiedniej przeglądarki
-            // na podstawie rozszerzenia pliku.
-            switch (extension)
+            // Wybór odpowiedniej klasy przeglądarki.
+            return extension switch
             {
-                // ==========================================
-                // OBSŁUGA PLIKÓW TEKSTOWYCH
-                // ==========================================
+                // Pliki tekstowe i programistyczne.
+                ".txt" or
+                ".log" or
+                ".ini" or
+                ".md" or
+                ".cs" or
+                ".sql" or
+                ".html" or
+                ".css" or
+                ".js" or
+                ".json" or
+                ".xml" or
+                ".xaml" or
+                ".py" => new TextViewer(),
 
-                // Pliki tekstowe.
-                case ".txt":
-                case ".log":
-                case ".ini":
-                case ".md":
+                // Pliki graficzne.
+                ".jpg" or
+                ".jpeg" or
+                ".png" or
+                ".bmp" or
+                ".gif" or
+                ".tif" or
+                ".tiff" or
+                ".ico" => new ImageViewer(),
 
-                // Pliki zawierające kod źródłowy.
-                // Będą wyświetlane jako zwykły tekst.
-                case ".cs":
-                case ".sql":
-                case ".html":
-                case ".css":
-                case ".js":
-                case ".json":
-                case ".xml":
-                case ".xaml":
-                case ".py":
+                // Dokumenty PDF.
+                ".pdf" => new PdfViewer(),
 
-                    // Utworzenie obiektu klasy TextViewer.
-                    // Obiekt zostaje zwrócony jako IFileViewer.
-                    return new TextViewer();
+                // Dokumenty Microsoft Word.
+                // Obsługa poprzez LibreOffice i PdfViewer.
+                ".doc" or
+                ".docx" => new WordViewer(),
 
-                // ==========================================
-                // OBSŁUGA PLIKÓW GRAFICZNYCH
-                // ==========================================
-
-                // Zdjęcia w formacie JPEG.
-                case ".jpg":
-                case ".jpeg":
-
-                // Obrazy w formacie PNG.
-                case ".png":
-
-                // Obrazy bitmapowe.
-                case ".bmp":
-
-                // Obrazy GIF.
-                // Obecnie wyświetlamy pierwszą klatkę.
-                case ".gif":
-
-                // Obrazy TIFF.
-                // Obecnie wyświetlamy pierwszą stronę.
-                case ".tif":
-                case ".tiff":
-
-                // Pliki zawierające ikony.
-                case ".ico":
-
-                    // Utworzenie obiektu klasy ImageViewer.
-                    // Obiekt zostaje zwrócony jako IFileViewer.
-                    return new ImageViewer();
-
-                // ==========================================
-                // NOWA CZĘŚĆ - OBSŁUGA DOKUMENTÓW PDF
-                // ==========================================
-
-                // Dokumenty w formacie PDF.
-                case ".pdf":
-
-                    // Utworzenie obiektu klasy PdfViewer.
-                    // Obiekt zostaje zwrócony jako IFileViewer.
-                    return new PdfViewer();
-
-                // ==========================================
-                // POZOSTAŁE FORMATY PLIKÓW
-                // ==========================================
-
-                default:
-
-                    // Brak odpowiedniej przeglądarki.
-                    // Kolejne formaty dodamy w przyszłości.
-                    return null;
-            }
+                // Nieobsługiwane rozszerzenia.
+                // Fabryka nie tworzy obiektu przeglądarki.
+                _ => null
+            };
         }
     }
 }

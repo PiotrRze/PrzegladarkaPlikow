@@ -1,11 +1,11 @@
 UNIWERSALNA PRZEGLĄDARKA PLIKÓW
-Wersja demonstracyjna: 0.07
+Wersja rozwojowa: 0.08
 Autor: Piotr Sikora
 
 INFORMACJE O KOMPONENTACH ZEWNĘTRZNYCH I LICENCJACH
 THIRD-PARTY NOTICES
 
-Data weryfikacji: 14.12.2026
+Data aktualizacji: 14.12.2026
 
 ==================================================
 1. MICROSOFT .NET 10
@@ -55,7 +55,10 @@ Producent: Microsoft
 Licencja: BSD-3-Clause
 
 Przeznaczenie:
-Wyświetlanie dokumentów PDF wewnątrz aplikacji.
+
+- Wyświetlanie dokumentów PDF wewnątrz aplikacji.
+- Wyświetlanie dokumentów Word przekonwertowanych
+  do tymczasowego formatu PDF.
 
 Licencja dopuszcza zastosowania komercyjne
 oraz dystrybucję zgodnie z jej warunkami.
@@ -82,6 +85,10 @@ Komponent jest dostępny bez dodatkowej opłaty
 licencyjnej i może być wykorzystywany
 w aplikacjach komercyjnych zgodnie z licencją.
 
+WebView2 Runtime jest wymagany do wyświetlania
+dokumentów PDF oraz dokumentów Word
+przekonwertowanych do formatu PDF.
+
 Oficjalna dokumentacja dystrybucji:
 
 https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
@@ -91,11 +98,72 @@ Oficjalna strona pobierania i warunki licencyjne:
 https://developer.microsoft.com/en-us/microsoft-edge/webview2/
 
 ==================================================
-5. PRYWATNOŚĆ I BEZPIECZEŃSTWO
+5. LIBREOFFICE
+==================================================
+
+Projekt: LibreOffice
+Organizacja: The Document Foundation
+Testowana wersja: 26.8.3.1
+
+Przeznaczenie:
+
+Konwersja dokumentów Microsoft Word w formatach
+DOC i DOCX do tymczasowego formatu PDF.
+
+LibreOffice jest uruchamiany w trybie headless,
+czyli bez wyświetlania jego interfejsu graficznego.
+
+Kod źródłowy LibreOffice jest udostępniany
+na licencji Mozilla Public License 2.0 (MPL 2.0).
+
+Projekt zawiera również komponenty podlegające
+innym licencjom, w tym LGPL i Apache 2.0.
+
+Dopuszczalne jest użytkowanie komercyjne zgodnie
+z warunkami odpowiednich licencji.
+
+Oficjalne informacje licencyjne:
+
+https://www.libreoffice.org/licenses/
+
+Oficjalna strona projektu:
+
+https://www.libreoffice.org/
+
+Oficjalna strona pobierania:
+
+https://www.libreoffice.org/download/
+
+Licencja Mozilla Public License 2.0:
+
+https://www.mozilla.org/MPL/2.0/
+
+Na obecnym etapie LibreOffice jest instalowany
+oddzielnie i uruchamiany jako zewnętrzny proces.
+
+Aplikacja wykorzystuje plik soffice.com
+znajdujący się w standardowym folderze
+instalacyjnym LibreOffice.
+
+Kod źródłowy LibreOffice nie jest modyfikowany
+przez aplikację.
+
+Przed dołączeniem LibreOffice do instalatora
+aplikacji należy zweryfikować warunki jego
+redystrybucji oraz wymagania dotyczące
+udostępniania kodu źródłowego, informacji
+o prawach autorskich i tekstów licencji.
+
+==================================================
+6. PRYWATNOŚĆ I BEZPIECZEŃSTWO
 ==================================================
 
 Aplikacja została zaprojektowana z myślą
 o lokalnym przeglądaniu plików.
+
+--------------------------------------------------
+6.1. MICROSOFT WEBVIEW2
+--------------------------------------------------
 
 Zastosowano ograniczenia nawigacji zewnętrznej,
 pobierania plików oraz zapisywania dokumentów PDF.
@@ -107,28 +175,93 @@ Informacje dotyczące prywatności:
 
 https://learn.microsoft.com/microsoft-edge/webview2/concepts/data-privacy
 
+--------------------------------------------------
+6.2. LIBREOFFICE
+--------------------------------------------------
+
+Dokumenty źródłowe są otwierane przez aplikację
+wyłącznie w trybie odczytu.
+
+Do przeprowadzenia konwersji tworzona jest
+tymczasowa kopia dokumentu.
+
+Dla każdej konwersji tworzony jest osobny
+folder tymczasowy oraz profil LibreOffice.
+
+Zastosowano mechanizmy:
+
+- Konfiguracji ograniczającej wykonywanie makr.
+- Konfiguracji ograniczającej aktualizację odnośników.
+- Ograniczenia rozmiaru dokumentu źródłowego.
+- Ograniczenia czasu pracy procesu konwersji.
+- Anulowania nieaktualnych operacji konwersji.
+- Zatrzymywania procesu w przypadku anulowania.
+- Usuwania plików tymczasowych po zakończeniu
+  podglądu dokumentu.
+
+Zastosowane mechanizmy mają na celu ograniczenie
+ryzyka związanego z przetwarzaniem dokumentów.
+
+Nie stanowią one pełnej izolacji procesu LibreOffice
+od systemu operacyjnego ani sieci.
+
+Skuteczność blokowania makr, aktualizacji odnośników
+oraz usuwania plików tymczasowych wymaga dalszych
+testów przed wdrożeniem produkcyjnym.
+
 ==================================================
-6. DYSTRYBUCJA APLIKACJI
+7. DYSTRYBUCJA APLIKACJI
 ==================================================
 
-Aplikacja jest publikowana w trybie Self-contained
-dla środowiska Windows x64.
+Docelowym sposobem publikacji aplikacji jest tryb
+Self-contained dla środowiska Windows x64.
 
 Pakiet dystrybucyjny powinien zawierać wymagane
-oryginalne teksty licencji i informacje
+oryginalne teksty licencji oraz informacje
 o komponentach zewnętrznych.
 
 Należy zachować informacje licencyjne dostarczone
 w pakietach .NET, WPF oraz WebView2.
 
+W przypadku redystrybucji LibreOffice należy
+również spełnić wymagania wynikające z jego
+licencji oraz licencji pozostałych komponentów.
+
+Na obecnym etapie LibreOffice nie jest dołączony
+do pakietu dystrybucyjnego aplikacji.
+
+Do obsługi dokumentów Word wymagane są:
+
+- Microsoft Edge WebView2 Runtime.
+- Zainstalowany LibreOffice.
+
+Microsoft Office oraz Adobe Acrobat Reader
+nie są wymagane do działania zaimplementowanych
+mechanizmów podglądu dokumentów.
+
 Niniejszy dokument stanowi wykaz komponentów
 i podsumowanie informacji licencyjnych.
-Nie zastępuje oryginalnych tekstów licencji.
+
+Nie zastępuje oryginalnych tekstów licencji
+ani wymaganych informacji o prawach autorskich.
+
+==================================================
+8. STATUS PROJEKTU
+==================================================
+
+Aplikacja znajduje się na etapie rozwoju
+oraz testów funkcjonalnych.
+
+Wersja 0.08 nie jest jeszcze wersją zatwierdzoną
+do wdrożenia produkcyjnego.
 
 Przed wdrożeniem produkcyjnym wymagane jest
 potwierdzenie zgodności licencyjnej i bezpieczeństwa
 przez osobę odpowiedzialną za systemy informatyczne
 w przedsiębiorstwie.
+
+Wraz z dodawaniem kolejnych bibliotek i komponentów
+niniejszy dokument będzie aktualizowany.
 
 ==================================================
 KONIEC DOKUMENTU
