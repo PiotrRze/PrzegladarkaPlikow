@@ -422,15 +422,78 @@
             </Border>
 
             <!-- Prawy panel - podgląd dokumentu. -->
+            <!-- Prawy panel - podgląd dokumentu. -->
             <Border Grid.Column="4"
-                    Background="#394B60"
-                    Margin="5">
+        Background="#394B60"
+        Margin="5">
 
-                <TextBlock Text="Podgląd pliku"
+                <!-- Kontener przechowujący nagłówek
+         oraz zawartość podglądu pliku. -->
+                <Grid>
+
+                    <!-- Podział panelu na dwa wiersze. -->
+                    <Grid.RowDefinitions>
+
+                        <!-- Wiersz 0 - nagłówek podglądu. -->
+                        <RowDefinition Height="45"/>
+
+                        <!-- Wiersz 1 - zawartość dokumentu. -->
+                        <RowDefinition Height="*"/>
+
+                    </Grid.RowDefinitions>
+
+                    <!-- Nagłówek panelu podglądu. -->
+                    <!-- Nazwa kontrolki umożliwia zmianę tekstu z C#. -->
+                    <TextBlock x:Name="PreviewTitle"
+                   Grid.Row="0"
+                   Text="Podgląd pliku"
+                   Foreground="White"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   Margin="10,0"/>
+
+                    <!-- Kontrolka odpowiedzialna za wyświetlanie
+             zawartości różnych rodzajów plików. -->
+                    <ContentControl x:Name="PreviewContent"
+                        Grid.Row="1"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        Margin="5">
+
+                        <!-- Domyślna zawartość panelu,
+                 gdy użytkownik nie wybrał pliku. -->
+                        <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                            <!-- Ikona podglądu dokumentu. -->
+                            <TextBlock Text="&#xE8A5;"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="48"
+                           Foreground="#94A3B8"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,15"/>
+
+                            <!-- Główny komunikat dla użytkownika. -->
+                            <TextBlock Text="Wybierz plik z listy"
                            Foreground="White"
                            FontSize="18"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
+                           TextAlignment="Center"/>
+
+                            <!-- Dodatkowa informacja. -->
+                            <TextBlock Text="Zawartość pliku pojawi się tutaj"
+                           Foreground="#CBD5E1"
+                           FontSize="13"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           Margin="0,8,0,0"/>
+
+                        </StackPanel>
+
+                    </ContentControl>
+
+                </Grid>
             </Border>
 
             <!-- Separator pomiędzy eksploratorem a listą plików. -->
@@ -457,7 +520,7 @@
 
         <!-- Dolny pasek stanu aplikacji. -->
         <Border Grid.Row="2" Background="#263449">
-            <TextBlock Text="Gotowy | Wersja 0.04"
+            <TextBlock Text="Gotowy | Wersja 0.05"
                        Foreground="White"
                        VerticalAlignment="Center"
                        Margin="10,0"/>
