@@ -16,6 +16,9 @@ using System.Collections.Generic;
 // Udostępnienie podstawowych klas platformy .NET.
 using System;
 
+// Udostępnienie mechanizmów pracy asynchronicznej.
+using System.Threading.Tasks;
+
 // Udostępnienie naszych własnych klas usługowych.
 using PrzegladarkaPlikow.Services;
 
@@ -32,6 +35,10 @@ namespace PrzegladarkaPlikow
         // Słowo readonly zabezpiecza pole przed ponownym
         // przypisaniem po zakończeniu konstruktora.
         private readonly FileExplorer fileExplorer;
+
+        // Znacznik informujący, że zawartość katalogu
+        // nie została jeszcze wczytana.
+        private readonly object loadingMarker = new object();
 
         // Konstruktor klasy MainWindow.
         // Jest wywoływany podczas tworzenia obiektu okna.
@@ -53,7 +60,7 @@ namespace PrzegladarkaPlikow
         private void LoadDrives()
         {
             // Wyczyszczenie dotychczasowych elementów drzewa.
-            // Nie powoduje usunięcia żadnych plików z komputera.
+            // Nie powoduje usunięcia plików z komputera.
             ExplorerTree.Items.Clear();
 
             // Próba pobrania i wyświetlenia dysków.
@@ -75,14 +82,8 @@ namespace PrzegladarkaPlikow
                 foreach (DriveInfo drive in drives)
                 {
                     // Utworzenie elementu reprezentującego dysk.
-                    TreeViewItem driveNode = new TreeViewItem();
-
-                    // Wyświetlenie nazwy dysku.
-                    driveNode.Header = drive.Name;
-
-                    // Przechowanie ścieżki do dysku.
-                    // Będzie potrzebna podczas otwierania katalogów.
-                    driveNode.Tag = drive.Name;
+                    TreeViewItem driveNode =
+                        CreateDirectoryNode(drive.Name, drive.Name);
 
                     // Dodanie dysku do głównego elementu drzewa.
                     computerNode.Items.Add(driveNode);
@@ -103,6 +104,138 @@ namespace PrzegladarkaPlikow
             {
                 MessageBox.Show("Brak uprawnień do odczytu dysków.");
             }
+        }
+
+        // Metoda tworząca element drzewa reprezentujący
+        // dysk lub katalog.
+        private TreeViewItem CreateDirectoryNode(
+            string name, string path)
+        {
+            // Utworzenie nowego elementu drzewa.
+            TreeViewItem node = new TreeViewItem();
+
+            // Ustawienie nazwy widocznej dla użytkownika.
+            node.Header = name;
+
+            // Przechowanie pełnej ścieżki do katalogu.
+            node.Tag = path;
+
+            // Dodanie tymczasowego elementu,
+            // aby pojawiła się strzałka rozwijania katalogu.
+            node.Items.Add(loadingMarker);
+
+            // Powiązanie zdarzenia rozwinięcia katalogu
+            // z metodą obsługującą to zdarzenie.
+            node.Expanded += DirectoryNode_Expanded;
+
+            // Zwrócenie utworzonego elementu drzewa.
+            return node;
+        }
+
+        // Metoda wywoływana po rozwinięciu dysku lub katalogu.
+        // Async umożliwia asynchroniczne wczytywanie danych.
+        private async void DirectoryNode_Expanded(
+            object sender, RoutedEventArgs e)
+        {
+            // Sprawdzenie, czy źródłem zdarzenia
+            // jest element typu TreeViewItem.
+            if (sender is not TreeViewItem node)
+            {
+                return;
+            }
+
+            // Zapobieganie ponownej obsłudze zdarzenia
+            // przez nadrzędne elementy drzewa.
+            if (e.OriginalSource != node)
+            {
+                return;
+            }
+
+            // Oznaczenie zdarzenia jako obsłużonego.
+            e.Handled = true;
+
+            // Sprawdzenie, czy katalog oczekuje na wczytanie.
+            if (node.Items.Count != 1 ||
+                node.Items[0] != loadingMarker)
+            {
+                return;
+            }
+
+            // Pobranie ścieżki zapisanej we właściwości Tag.
+            if (node.Tag is not string path)
+            {
+                return;
+            }
+
+            // Usunięcie tymczasowego znacznika.
+            node.Items.Clear();
+
+            // Wyświetlenie informacji podczas wczytywania.
+            node.Items.Add("Wczytywanie...");
+
+            try
+            {
+                // Pobranie katalogów w osobnym zadaniu,
+                // aby nie blokować interfejsu graficznego.
+                List<DirectoryInfo> directories =
+                    await Task.Run(
+                        () => fileExplorer.GetDirectories(path));
+
+                // Usunięcie komunikatu o wczytywaniu.
+                node.Items.Clear();
+
+                // Przejście po wszystkich pobranych katalogach.
+                foreach (DirectoryInfo directory in directories)
+                {
+                    // Utworzenie elementu reprezentującego katalog.
+                    TreeViewItem directoryNode =
+                        CreateDirectoryNode(
+                            directory.Name,
+                            directory.FullName);
+
+                    // Dodanie katalogu do drzewa.
+                    node.Items.Add(directoryNode);
+                }
+            }
+
+            // Obsługa braku uprawnień do katalogu.
+            catch (UnauthorizedAccessException)
+            {
+                RestoreDirectoryNode(node);
+
+                MessageBox.Show(
+                    "Brak uprawnień do otwarcia katalogu:\n" + path,
+                    "Brak dostępu",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            // Obsługa niedostępnego dysku lub katalogu.
+            catch (IOException)
+            {
+                RestoreDirectoryNode(node);
+
+                MessageBox.Show(
+                    "Nie można odczytać katalogu:\n" + path,
+                    "Błąd odczytu",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        // Przywrócenie elementu drzewa po błędzie,
+        // aby użytkownik mógł ponowić próbę otwarcia.
+        private void RestoreDirectoryNode(TreeViewItem node)
+        {
+            // Zwinięcie elementu drzewa.
+            node.IsExpanded = false;
+
+            // Usunięcie komunikatu o wczytywaniu.
+            node.Items.Clear();
+
+            // Przywrócenie znacznika umożliwiającego
+            // ponowną próbę wczytania katalogu.
+            node.Items.Add(loadingMarker);
         }
     }
 }

@@ -156,7 +156,7 @@
 
         <!-- Dolny pasek stanu aplikacji. -->
         <Border Grid.Row="2" Background="#263449">
-            <TextBlock Text="Gotowy | Wersja 0.01"
+            <TextBlock Text="Gotowy | Wersja 0.02"
                        Foreground="White"
                        VerticalAlignment="Center"
                        Margin="10,0"/>
